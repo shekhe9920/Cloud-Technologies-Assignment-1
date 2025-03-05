@@ -8,18 +8,23 @@ import (
 	"time"
 )
 
-// Track server start time
+// startTime records the time when the server started.
 var startTime = time.Now()
 
-// Status response structure
+// StatusResponse represents the structure of the diagnostics API response.
 type StatusResponse struct {
-	CountriesNowAPI  int    `json:"countriesnowapi"`
-	RestCountriesAPI int    `json:"restcountriesapi"`
-	Version          string `json:"version"`
-	Uptime           int    `json:"uptime"`
+	CountriesNowAPI  int    `json:"countriesnowapi"`  // Status of CountriesNow API
+	RestCountriesAPI int    `json:"restcountriesapi"` // Status of RestCountries API
+	Version          string `json:"version"`          // API version
+	Uptime           int    `json:"uptime"`           // Server uptime in seconds
 }
 
-// Handler function for diagnostics API
+// HandleDiagnostics handles HTTP requests for the diagnostics API.
+// It checks the availability of external APIs, calculates the server uptime,
+// and responds with the current status in JSON format.
+//
+// @param w http.ResponseWriter - Response writer to send JSON response
+// @param r *http.Request - Incoming HTTP request
 func HandleDiagnostics(w http.ResponseWriter, r *http.Request) {
 	// Check external API statuses
 	fmt.Println("Checking API: http://129.241.150.113:3500/api/v0.1/countries/population")
@@ -30,10 +35,10 @@ func HandleDiagnostics(w http.ResponseWriter, r *http.Request) {
 	restCountriesStatus := utils.CheckAPIStatus("http://129.241.150.113:8080/v3.1/all")
 	fmt.Println("Response Status:", restCountriesStatus)
 
-	// Calculate uptime
+	// Calculate uptime in seconds
 	uptime := int(time.Since(startTime).Seconds())
 
-	// Create response
+	// Create the status response
 	response := StatusResponse{
 		CountriesNowAPI:  countriesNowStatus,
 		RestCountriesAPI: restCountriesStatus,
@@ -41,7 +46,7 @@ func HandleDiagnostics(w http.ResponseWriter, r *http.Request) {
 		Uptime:           uptime,
 	}
 
-	// Return JSON response
+	// Setting JSON response headers and return response
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(response)
 }
