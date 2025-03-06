@@ -7,6 +7,15 @@ import (
 	"net/http"
 )
 
+// welcomeHandler serves a basic message when accessing "/".
+func welcomeHandler(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusOK)
+	_, err := w.Write([]byte("Welcome to the Country Info API! Use /countryinfo/v1/status/ to check API status."))
+	if err != nil {
+		fmt.Println("Error writing response:", err)
+	}
+}
+
 // main initializes and starts the HTTP server for the Country Info Service.
 //
 // The server registers the following API routes:
@@ -17,11 +26,13 @@ import (
 // The server runs on port 8080.
 //
 // API Requests:
-//     curl http://localhost:8080/countryinfo/v1/info/NO
-//     curl http://localhost:8080/countryinfo/v1/population/NO
-//     curl http://localhost:8080/countryinfo/v1/status/
+//
+//	curl http://localhost:8080/countryinfo/v1/info/NO
+//	curl http://localhost:8080/countryinfo/v1/population/NO
+//	curl http://localhost:8080/countryinfo/v1/status/
 func main() {
-	// register API routes
+	// register API routes'
+	http.HandleFunc("/", welcomeHandler)
 	http.HandleFunc("/countryinfo/v1/info/", handlers.HandleCountryInfo)
 	http.HandleFunc("/countryinfo/v1/population/", handlers.HandlePopulation)
 	http.HandleFunc("/countryinfo/v1/status/", handlers.HandleDiagnostics)
